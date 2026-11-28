@@ -39,28 +39,35 @@ jobs:
       # 5. Setup environment variables dari GitHub Secrets
       - name: Setup environment file
         run: |
-          cp .env.example .env
-          echo "BASE_URL=${{ secrets.BASE_URL }}" >> .env
-          echo "TEST_USER=${{ secrets.TEST_USER }}" >> .env
+          # Buat .env dari awal (hindari duplikat dari .env.example)
+          echo "BASE_URL=${{ secrets.BASE_URL || 'http://127.0.0.1:5000' }}" > .env
+          echo "TEST_USER=${{ secrets.TEST_USER || 'testuser' }}" >> .env
+          echo "TEST_PASS=testpass123" >> .env
           echo "BROWSER=chrome" >> .env
           echo "HEADLESS=true" >> .env
+          echo "HOST=127.0.0.1" >> .env
+          echo "PORT=5000" >> .env
+          echo "FLASK_DEBUG=False" >> .env
+          echo "SECRET_KEY=dev-secret-key-change-in-production" >> .env
+          echo "=== Isi .env ==="
+          cat .env
 
-      # 6. Start Flask application (simulasi staging di CI runner)
-      - name: Start Flask application
+      # 6. Start Flask application, health check, dan jalankan PyTest
+      #    (digabung dalam satu step agar proses background tidak terhenti)
+      - name: Start app, health check, and run tests
         run: |
-          python app.py &
-          sleep 3
-          echo "Flask app started in background"
-
-      # 7. Health check - pastikan aplikasi dapat diakses sebelum testing
-      - name: Health check before testing
-        run: |
+          nohup python app.py > flask.log 2>&1 &
+          APP_PID=$!
+          echo "Flask app started with PID $APP_PID"
+          sleep 5
+          echo "=== Flask log ==="
+          cat flask.log
+          echo "=== Health check ==="
           python health_check.py
-
-      # 8. Jalankan PyTest
-      - name: Run PyTest
-        run: |
+          echo "=== Run PyTest ==="
           pytest tests/ -v --html=report.html --self-contained-html
+          # Cleanup
+          kill $APP_PID 2>/dev/null || true
 
       # 9. Upload test report sebagai artifact
       - name: Upload test report
