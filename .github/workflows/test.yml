@@ -1,0 +1,74 @@
+name: Automation Testing
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+      # 1. Checkout repository
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # 2. Setup Python
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      # 3. Install Chrome dan dependencies browser
+      - name: Install Chrome browser
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y wget gnupg2
+          wget -q -O - https://dl.google.com/linux/linux_signing_key.pub | sudo apt-key add -
+          echo "deb [arch=amd64] http://dl.google.com/linux/chrome/deb/ stable main" | sudo tee /etc/apt/sources.list.d/google-chrome.list
+          sudo apt-get update
+          sudo apt-get install -y google-chrome-stable
+          google-chrome --version
+
+      # 4. Install Python dependencies
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      # 5. Setup environment variables dari GitHub Secrets
+      - name: Setup environment file
+        run: |
+          cp .env.example .env
+          echo "BASE_URL=${{ secrets.BASE_URL }}" >> .env
+          echo "TEST_USER=${{ secrets.TEST_USER }}" >> .env
+          echo "BROWSER=chrome" >> .env
+          echo "HEADLESS=true" >> .env
+
+      # 6. Start Flask application (simulasi staging di CI runner)
+      - name: Start Flask application
+        run: |
+          python app.py &
+          sleep 3
+          echo "Flask app started in background"
+
+      # 7. Health check - pastikan aplikasi dapat diakses sebelum testing
+      - name: Health check before testing
+        run: |
+          python health_check.py
+
+      # 8. Jalankan PyTest
+      - name: Run PyTest
+        run: |
+          pytest tests/ -v --html=report.html --self-contained-html
+
+      # 9. Upload test report sebagai artifact
+      - name: Upload test report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-report
+          path: report.html
+          retention-days: 7

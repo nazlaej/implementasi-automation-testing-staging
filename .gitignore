@@ -1,0 +1,53 @@
+# =============================================================================
+# .gitignore - Implementasi Automation Testing Staging
+# =============================================================================
+
+# File environment sensitif (JANGAN commit ke repository)
+.env
+.env.local
+.env.*.local
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Virtual environment
+venv/
+env/
+ENV/
+.venv/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Testing artifacts
+.pytest_cache/
+.coverage
+htmlcov/
+test-reports/
+*.html
+
+# Logs
+*.log
+logs/
