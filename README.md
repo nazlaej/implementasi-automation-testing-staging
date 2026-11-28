@@ -1,8 +1,8 @@
 # Implementasi Automation Testing dan Environment Staging
 
-Proyek Latihan Terstruktur Minggu 13 – Implementasi Automation Testing dan Environment Staging menggunakan Selenium, PyTest, dan GitHub Actions.
+Proyek Latihan Terstruktur Minggu 13 - Implementasi Automation Testing dan Environment Staging menggunakan Selenium, PyTest, dan GitHub Actions.
 
-**Mata Kuliah:** Implementasi dan Pengujian Perangkat Lunak (25KD1502)  
+**Mata Kuliah:** Implementasi dan Pengujian Perangkat Lunak (25KD1502)
 **Latihan Terstruktur:** Minggu 13
 
 ---
@@ -45,33 +45,33 @@ Aplikasi yang diuji menyediakan fitur pengiriman pesan kontak dengan validasi in
 
 ```
 implementasi-automation-testing-staging/
-├── app.py                      # Aplikasi Flask (sistem under test)
-├── health_check.py             # Script health check sebelum testing
-├── run_tests.py                # Script runner otomatis (start Flask + health check + PyTest)
-├── requirements.txt            # Dependensi Python
-├── .env.example                # Contoh variabel environment
-├── .gitignore                  # File yang diabaikan Git
-├── pytest.ini                  # Konfigurasi PyTest
-├── README.md                   # Dokumentasi ini
-├── tests/
-│   ├── __init__.py
-│   ├── conftest.py             # Konfigurasi pytest & fixtures
-│   ├── test_app.py             # Test case automation (10 skenario)
-│   └── pages/
-│       ├── __init__.py
-│       └── base_page.py        # Page Object Model base class
-└── .github/
-    └── workflows/
-        └── test.yml            # GitHub Actions workflow
++-- app.py                      # Aplikasi Flask (sistem under test)
++-- health_check.py             # Script health check sebelum testing
++-- run_tests.py                # Script runner otomatis (start Flask + health check + PyTest)
++-- requirements.txt            # Dependensi Python
++-- .env.example                # Contoh variabel environment
++-- .gitignore                  # File yang diabaikan Git
++-- pytest.ini                  # Konfigurasi PyTest
++-- README.md                   # Dokumentasi ini
++-- tests/
+|   +-- __init__.py
+|   +-- conftest.py             # Konfigurasi pytest & fixtures
+|   +-- test_app.py             # Test case automation (12 skenario)
+|   +-- pages/
+|       +-- __init__.py
+|       +-- base_page.py        # Page Object Model base class
++-- .github/
+    +-- workflows/
+        +-- test.yml            # GitHub Actions workflow
 ```
 
 ## 5. Prasyarat Instalasi
 
 Sebelum memulai, pastikan telah menginstal:
 
-1. **Python 3.10 atau lebih baru** - [Unduh di sini](https://www.python.org/downloads/)
-2. **Google Chrome** - Browser untuk Selenium [Unduh di sini](https://www.google.com/chrome/)
-3. **Git** - Untuk version control [Unduh di sini](https://git-scm.com/downloads)
+1. **Python 3.10 atau lebih baru** - https://www.python.org/downloads/
+2. **Google Chrome** - Browser untuk Selenium https://www.google.com/chrome/
+3. **Git** - Untuk version control https://git-scm.com/downloads
 
 ## 6. Langkah Setup Virtual Environment
 
@@ -86,7 +86,7 @@ python -m venv venv
 
 # Aktifkan virtual environment
 # Windows (PowerShell):
-venv\Scripts\Activate.ps1
+.\venv\Scripts\Activate.ps1
 
 # Windows (CMD):
 venv\Scripts\activate.bat
@@ -94,6 +94,9 @@ venv\Scripts\activate.bat
 # Linux / macOS:
 source venv/bin/activate
 ```
+
+> **Catatan PowerShell:** Jika muncul error "running scripts is disabled", jalankan:
+> `Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser`
 
 ## 7. Instalasi Dependensi
 
@@ -158,21 +161,21 @@ Keuntungan:
 - Proses Flask dihentikan otomatis setelah pengujian.
 - Health check dijalankan otomatis sebelum PyTest.
 
-### Cara 2: Manual (3 Terminal)
+### Cara 2: Manual (2 Terminal)
 
-#### 1. Pastikan aplikasi Flask berjalan (Terminal 1)
+#### Terminal 1: Jalankan Flask
 
 ```bash
 python app.py
 ```
 
-#### 2. Jalankan Health Check (Terminal 2)
+#### Terminal 2: Jalankan Health Check
 
 ```bash
 python health_check.py
 ```
 
-#### 3. Jalankan PyTest (Terminal 2)
+#### Terminal 2: Jalankan PyTest
 
 ```bash
 pytest
@@ -200,6 +203,9 @@ python health_check.py
 
 Health check akan memeriksa apakah aplikasi dapat diakses melalui endpoint `/health`.
 
+> **Catatan:** Pastikan aplikasi Flask sudah berjalan sebelum menjalankan health check.
+> Atau gunakan `python run_tests.py` yang akan menjalankan semuanya otomatis.
+
 ## 12. Konfigurasi GitHub Actions
 
 Workflow GitHub Actions terletak di `.github/workflows/test.yml`.
@@ -208,7 +214,7 @@ Workflow GitHub Actions terletak di `.github/workflows/test.yml`.
 
 Untuk menjalankan GitHub Actions, konfigurasikan secrets berikut di repository GitHub:
 
-1. Buka repository di GitHub → **Settings** → **Secrets and variables** → **Actions**
+1. Buka repository di GitHub -> **Settings** -> **Secrets and variables** -> **Actions**
 2. Klik **New repository secret**
 3. Tambahkan secret berikut:
 
@@ -216,6 +222,12 @@ Untuk menjalankan GitHub Actions, konfigurasikan secrets berikut di repository G
 |-------------|--------------|------------|
 | `BASE_URL` | `http://127.0.0.1:5000` | URL aplikasi staging |
 | `TEST_USER` | `testuser` | Username untuk testing |
+
+### Trigger Workflow
+
+Workflow di-trigger oleh:
+- **push** ke branch `main` atau `master`
+- **pull_request** ke branch `main` atau `master`
 
 ### Cara Kerja Workflow
 
@@ -256,27 +268,28 @@ Sebagai alternatif realistis untuk keperluan pembelajaran, GitHub Actions workfl
 | Health check gagal | BASE_URL salah atau aplikasi tidak aktif | Periksa file `.env` dan pastikan Flask berjalan |
 | Test gagal di GitHub Actions | Headless mode masalah | Pastikan `HEADLESS=true` dan Chrome diinstall dengan benar |
 | `pytest: command not found` | Virtual environment belum diaktifkan | Aktifkan venv terlebih dahulu |
+| PowerShell execution policy error | Script execution disabled | Jalankan `Set-ExecutionPolicy RemoteSigned -Scope CurrentUser` |
 
 ## 15. Hasil Pengujian
 
 ### Hasil Pengujian Lokal
 
-Semua 10 skenario pengujian berhasil dijalankan dan lulus:
+Semua 12 skenario pengujian berhasil dijalankan dan lulus:
 
 | No | Test Case | Status |
 |----|-----------|--------|
-| 1 | `test_homepage_loads` | ✅ PASS |
-| 2 | `test_homepage_has_navigation` | ✅ PASS |
-| 3 | `test_homepage_navigation_works` | ✅ PASS |
-| 4 | `test_about_page_loads` | ✅ PASS |
-| 5 | `test_about_page_has_navigation` | ✅ PASS |
-| 6 | `test_contact_page_loads` | ✅ PASS |
-| 7 | `test_contact_form_success` | ✅ PASS |
-| 8 | `test_contact_form_missing_name` | ✅ PASS |
-| 9 | `test_contact_form_invalid_email` | ✅ PASS |
-| 10 | `test_contact_form_short_message` | ✅ PASS |
-| 11 | `test_success_page_shows_data` | ✅ PASS |
-| 12 | `test_health_endpoint_returns_healthy` | ✅ PASS |
+| 1 | `test_homepage_loads` | PASS |
+| 2 | `test_homepage_has_navigation` | PASS |
+| 3 | `test_homepage_navigation_works` | PASS |
+| 4 | `test_about_page_loads` | PASS |
+| 5 | `test_about_page_has_navigation` | PASS |
+| 6 | `test_contact_page_loads` | PASS |
+| 7 | `test_contact_form_success` | PASS |
+| 8 | `test_contact_form_missing_name` | PASS |
+| 9 | `test_contact_form_invalid_email` | PASS |
+| 10 | `test_contact_form_short_message` | PASS |
+| 11 | `test_success_page_shows_data` | PASS |
+| 12 | `test_health_endpoint_returns_healthy` | PASS |
 
 ### Status Health Check
 
@@ -284,15 +297,31 @@ Health check berhasil - aplikasi dapat diakses melalui endpoint `/health` dan me
 
 ### Status GitHub Actions
 
-Status: **Belum dijalankan** (menunggu push ke repository GitHub).
+Status: **BERHASIL** (Pipeline terakhir: run #46128731738, conclusion: success).
 
-Setelah push, workflow akan berjalan otomatis dan hasilnya dapat dilihat di tab Actions repository GitHub.
+Semua 7 step lulus:
+1. Set up job - Success
+2. Checkout repository - Success
+3. Setup Python - Success
+4. Install Chrome browser - Success
+5. Install dependencies - Success
+6. Setup environment file - Success
+7. Start app, health check, and run tests - Success
+8. Upload test report - Success
+
+Link: https://github.com/nazlaej/implementasi-automation-testing-staging/actions
 
 ### Status Repository GitHub
 
-Repository target: `implementasi-automation-testing-staging`
+Repository: https://github.com/nazlaej/implementasi-automation-testing-staging
+Branch: main
+Status: **Sudah di-push** ke GitHub.
 
-Status: **Belum di-push** (menunggu pembuatan repository di GitHub).
+Commits:
+1. `77188ea` - feat: implement automation testing dengan Selenium, PyTest, dan GitHub Actions
+2. `c204d37` - fix: update Chrome installation in GitHub Actions
+3. `3f3a9af` - fix: update Chrome installation in GitHub Actions (background process fix)
+4. `ab736b9` - feat: add run_tests.py runner and improve health_check.py
 
 ---
 
