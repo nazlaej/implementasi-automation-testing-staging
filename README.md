@@ -47,6 +47,7 @@ Aplikasi yang diuji menyediakan fitur pengiriman pesan kontak dengan validasi in
 implementasi-automation-testing-staging/
 ├── app.py                      # Aplikasi Flask (sistem under test)
 ├── health_check.py             # Script health check sebelum testing
+├── run_tests.py                # Script runner otomatis (start Flask + health check + PyTest)
 ├── requirements.txt            # Dependensi Python
 ├── .env.example                # Contoh variabel environment
 ├── .gitignore                  # File yang diabaikan Git
@@ -143,13 +144,35 @@ Verifikasi dengan membuka browser dan mengakses `http://127.0.0.1:5000`.
 
 ## 10. Cara Menjalankan Automation Testing
 
-### 1. Pastikan aplikasi Flask berjalan
+### Cara 1: Menggunakan Runner Script (Direkomendasikan)
+
+Runner script akan otomatis menjalankan Flask, health check, dan PyTest:
+
+```bash
+python run_tests.py
+```
+
+Keuntungan:
+- Tidak perlu menjalankan Flask secara manual.
+- Aplikasi tidak akan dijalankan dua kali.
+- Proses Flask dihentikan otomatis setelah pengujian.
+- Health check dijalankan otomatis sebelum PyTest.
+
+### Cara 2: Manual (3 Terminal)
+
+#### 1. Pastikan aplikasi Flask berjalan (Terminal 1)
 
 ```bash
 python app.py
 ```
 
-### 2. Jalankan PyTest (terminal baru)
+#### 2. Jalankan Health Check (Terminal 2)
+
+```bash
+python health_check.py
+```
+
+#### 3. Jalankan PyTest (Terminal 2)
 
 ```bash
 pytest
@@ -161,7 +184,7 @@ Atau dengan opsi verbose:
 pytest tests/ -v
 ```
 
-### 3. Jalankan dengan laporan HTML
+### Cara 3: Dengan Laporan HTML
 
 ```bash
 pytest tests/ -v --html=report.html --self-contained-html
